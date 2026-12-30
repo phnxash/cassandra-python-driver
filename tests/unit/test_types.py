@@ -140,6 +140,13 @@ class TypeTests(unittest.TestCase):
             date_string = str(datetime.datetime.now().strftime(format))
             cassandra.cqltypes.DateType.interpret_datestring(date_string)
 
+    def test_decimal_invalid_value_message(self):
+        # a tuple is a valid argument to Decimal(), so check that a bad one is reported too
+        for value, shown in (('abc', "'abc'"), (('a', 'b'), "('a', 'b')")):
+            with self.assertRaises(TypeError) as context:
+                DecimalType.serialize(value, 4)
+            self.assertEqual(str(context.exception), 'Invalid type for Decimal value: ' + shown)
+
     def test_cql_typename(self):
         """
         Smoke test cql_typename

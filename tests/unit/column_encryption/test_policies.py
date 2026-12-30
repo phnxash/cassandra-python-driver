@@ -47,6 +47,18 @@ class AES256ColumnEncryptionPolicyTest(unittest.TestCase):
             bytes = os.urandom(byte_size)
             self._test_round_trip(bytes)
 
+    def test_add_column_unsupported_type_message(self):
+        coldesc = ColDesc('ks1','table1','col1')
+        policy = AES256ColumnEncryptionPolicy()
+        with self.assertRaisesRegex(ValueError, '^Type not_a_type is not a supported type$'):
+            policy.add_column(coldesc, self._random_key(), "not_a_type")
+
+    def test_encode_and_encrypt_unknown_column_message(self):
+        coldesc = ColDesc('ks1','table1','col1')
+        policy = AES256ColumnEncryptionPolicy()
+        with self.assertRaisesRegex(ValueError, "Could not find ColData for ColDesc .*ks1.*table1.*col1"):
+            policy.encode_and_encrypt(coldesc, b'value')
+
     def test_add_column_invalid_key_size_raises(self):
         coldesc = ColDesc('ks1','table1','col1')
         policy = AES256ColumnEncryptionPolicy()

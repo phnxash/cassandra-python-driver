@@ -25,6 +25,7 @@ from cassandra.graph import (SimpleGraphStatement, GraphOptions, GraphProtocol, 
                        graph_result_row_factory, single_object_row_factory,
                        Vertex, Edge, Path, VertexProperty)
 from cassandra.datastax.graph.query import _graph_options
+from cassandra.datastax.graph.graphson import GraphSON2Serializer
 
 
 class GraphResultTests(unittest.TestCase):
@@ -210,6 +211,17 @@ class GraphTypeTests(unittest.TestCase):
         transformed['properties'] = {prop_name: [VertexProperty(prop_name, prop_val)]}
         self.assertEqual(eval(str(vertex)), transformed)
         self.assertEqual(eval(repr(vertex)), vertex)
+
+    def test_element_type_mismatch_message(self):
+        with self.assertRaisesRegex(TypeError, '^Attempted to create vertex from edge element$'):
+            Vertex(id='id_val', label='label_val', type='edge', properties={})
+
+    def test_graphson_unknown_type_message(self):
+        class Unknown(object):
+            pass
+
+        with self.assertRaisesRegex(ValueError, 'Unable to find a serializer for value of type: .*Unknown'):
+            GraphSON2Serializer().serialize(Unknown())
 
     def test_edge_str_repr(self):
         prop_name = 'name'

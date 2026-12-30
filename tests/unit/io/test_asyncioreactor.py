@@ -89,3 +89,18 @@ class AsyncioTimerTests(TimerTestMixin, unittest.TestCase):
         time.sleep(.2)
         # Assert that the cancellation was honored
         self.assertFalse(callback.was_invoked())
+
+
+class AsyncioTimerUnsupportedMethodTests(unittest.TestCase):
+
+    def test_messages_name_the_class(self):
+        from cassandra.io.asyncioreactor import AsyncioTimer
+
+        # no event loop is needed: neither method touches instance state
+        timer = AsyncioTimer.__new__(AsyncioTimer)
+        for name, call in (('end', lambda: timer.end), ('finish', timer.finish)):
+            with self.assertRaises(NotImplementedError) as context:
+                call()
+            self.assertEqual(str(context.exception),
+                             'AsyncioTimer is not compatible with TimerManager and '
+                             'does not implement .{}()'.format(name))

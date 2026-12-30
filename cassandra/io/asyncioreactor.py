@@ -52,7 +52,7 @@ class AsyncioTimer(object):
     @property
     def end(self):
         raise NotImplementedError('{} is not compatible with TimerManager and '
-                                  'does not implement .end()')
+                                  'does not implement .end()'.format(self.__class__.__name__))
 
     def __init__(self, timeout, callback, loop):
         delayed = self._call_delayed_coro(timeout=timeout,
@@ -77,7 +77,7 @@ class AsyncioTimer(object):
         # connection.Timer method not implemented here because we can't inspect
         # the Handle returned from call_later
         raise NotImplementedError('{} is not compatible with TimerManager and '
-                                  'does not implement .finish()')
+                                  'does not implement .finish()'.format(self.__class__.__name__))
 
 
 class AsyncioConnection(Connection):

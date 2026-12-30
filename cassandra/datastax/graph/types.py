@@ -25,7 +25,7 @@ class Element(object):
 
     def __init__(self, id, label, type, properties):
         if type != self.element_type:
-            raise TypeError("Attempted to create %s from %s element", (type, self.element_type))
+            raise TypeError("Attempted to create %s from %s element" % (self.element_type, type))
 
         self.id = id
         self.label = label

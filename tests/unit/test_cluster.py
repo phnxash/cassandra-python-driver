@@ -408,6 +408,13 @@ class ExecutionProfileTest(unittest.TestCase):
         self.assertRaises(ValueError, session.execute_async, "query", execution_profile='some name here')
 
     @mock_session_pools
+    def test_add_execution_profile_pool_wait_timeout_message(self):
+        cluster = Cluster()
+        with patch('cassandra.cluster.wait_futures', return_value=(set(), {Mock()})):
+            with self.assertRaisesRegex(OperationTimedOut, 'connection pools in the 7s timeout'):
+                cluster.add_execution_profile('name', ExecutionProfile(), pool_wait_timeout=7)
+
+    @mock_session_pools
     def test_no_legacy_with_profile(self):
         cluster_init = Cluster(execution_profiles={'name': ExecutionProfile()})
         cluster_add = Cluster()
